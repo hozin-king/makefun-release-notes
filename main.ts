@@ -2,7 +2,7 @@
 // Writes one changelog line, 160 characters at most, for an everyday
 // habit (the dryer eating socks), to /output/entry.txt. No network,
 // no environment secrets, no input: the line is baked in.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const LINE =
   "v2.7.1 — Dryer now returns socks in pairs of one; the missing sock is charged as a service fee [BUG-0777]";
@@ -17,4 +17,11 @@ if (LINE.includes("\n")) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
+
+// Read back and verify: the file on disk must be exactly the line,
+// byte for byte, or the run has failed.
+const back = readFileSync("/output/entry.txt", "utf8");
+if (back !== LINE) {
+  throw new Error("read-back mismatch: /output/entry.txt differs from the line");
+}
 console.log(`wrote /output/entry.txt (${LINE.length} chars)`);
